@@ -1,0 +1,92 @@
+@import 'tailwindcss' source('../../');
+
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+/* Values mirror the "ClipPilot tokens" collection in Figma. scripts/contrast.mjs checks them. */
+:root {
+  color-scheme: dark;
+  --bg: #101012; --surface: #17171a; --raised: #1e1e22; --hover: #26262b;
+  --line: #2a2a30; --control: #74747f; --ink: #ededef; --muted: #a8a8b2; --faint: #8f8f9a;
+  --accent: #6d55d9; --accent-hover: #7a63e3; --accent-text: #b3a6ff; --accent-soft: #231f38;
+  --good: #6fc797; --warn: #dfb366; --bad: #f28b8b;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f6f7; --surface: #ffffff; --raised: #ffffff; --hover: #eeeef1;
+  --line: #e1e1e6; --control: #85858f; --ink: #1a1a1e; --muted: #55555f; --faint: #686873;
+  --accent: #6248cf; --accent-hover: #553cbd; --accent-text: #5a41c4; --accent-soft: #eeebfb;
+  --good: #1b7a4b; --warn: #8a5a00; --bad: #b93636;
+}
+
+@theme inline {
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-white: #fff;
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-md: 15px;
+  --text-md--line-height: 20px;
+  --text-xl: 22px;
+  --text-xl--line-height: 28px;
+  --text-clock: 36px;
+  --text-clock--line-height: 40px;
+  --text-hero: 48px;
+  --text-hero--line-height: 52px;
+  --text-display: 56px;
+  --text-display--line-height: 60px;
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { font-family: 'Geist', system-ui, sans-serif; font-size: 16px; }
+  body { font-size: 13px; line-height: 18px; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), select, summary, label:has(input) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  dialog[open] { animation: rise 160ms ease-out; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

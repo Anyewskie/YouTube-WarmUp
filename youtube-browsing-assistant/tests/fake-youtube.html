@@ -1,0 +1,67 @@
+<!doctype html><title>YouTube</title>
+<style>body{margin:0;font:14px sans-serif}ytd-topbar-logo-renderer{position:sticky;top:0;background:#fff;display:block;height:50px}
+ytd-rich-item-renderer{display:block;height:180px}ytd-comments,ytd-comment-thread-renderer{display:block}ytd-comment-thread-renderer{height:120px}#panel{height:400px;overflow-y:auto}video{width:480px;height:270px;background:#000}a,button{display:inline-block}</style>
+<ytd-topbar-logo-renderer><a id="logo" href="/">YouTube</a></ytd-topbar-logo-renderer><div id="app"></div>
+<script>
+// Stand-in for YouTube: same element names, single-page navigation, no network.
+window.likeClicks = 0;
+const id = (n) => 'vid' + String(n).padStart(8, '0');
+let rendered = 0;
+const SLOT = '<ytd-shorts><ytd-ad-slot-renderer style="display:block;height:600px">Ad</ytd-ad-slot-renderer></ytd-shorts>';
+const BADGE = '<ytd-shorts><ad-badge-view-model style="display:block;margin-top:5px;height:20px">Sponsored</ad-badge-view-model></ytd-shorts>';
+function render() {
+  rendered = Date.now();
+  if (location.pathname === '/shorts/') history.replaceState({}, '', '/shorts/' + id(50));
+  const app = document.getElementById('app'), path = location.pathname;
+  const feed = path === '/' || path === '/results';
+  if (feed) {
+    app.innerHTML = Array.from({ length: location.search.includes('short_page') ? 3 : 400 }, (_, i) => `<ytd-rich-item-renderer>${i === 1 ? '<ytd-ad-slot-renderer></ytd-ad-slot-renderer>' : ''}
+      <h3><a href="${i % 4 === 3 ? '/shorts/' : '/watch?v='}${id(i)}">Video number ${i}</a></h3></ytd-rich-item-renderer>`).join('');
+  } else {
+    const like = '<like-button-view-model><button aria-pressed="false">Like</button></like-button-view-model>';
+    app.innerHTML = path === '/watch'
+      ? `<ytd-watch-metadata><h1>Title of ${new URLSearchParams(location.search).get('v')}</h1></ytd-watch-metadata><div id="movie_player"><video muted></video><button class="ytp-next-button">Next</button></div>${like}<div style="height:700px"></div>${path.includes('none') ? '' : '<ytd-comments id="comments"></ytd-comments>'}<div style="height:3000px">Related</div>`
+      : `${path.endsWith(id(61)) ? SLOT : ''}<div id="panel" hidden><ytd-comments></ytd-comments></div><div id="comments-button"><button>Comments</button></div><ytd-reel-video-renderer><h2>Short ${path.slice(8)}</h2><video muted></video>${like}</ytd-reel-video-renderer><div id="navigation-button-down"><button>Down</button></div>`;
+    // As on YouTube, an ad appears a moment after its Short opens and stays for a moment after the next one has.
+    const mark = path.endsWith(id(60)) ? SLOT : path.endsWith(id(64)) ? BADGE : '';
+    if (mark) setTimeout(() => location.pathname === path && app.insertAdjacentHTML('afterbegin', mark), 700);
+    if (path.endsWith(id(61))) setTimeout(() => app.querySelector('ytd-shorts')?.remove(), 1200);
+    const canvas = document.createElement('canvas'), video = app.querySelector('video');
+    const ctx = canvas.getContext('2d'); let n = 0;
+    clearInterval(window.draw); window.draw = setInterval(() => ctx.fillRect(n++ % 300, 0, 5, 5), 100);
+    video.srcObject = canvas.captureStream(10); video.muted = true; video.play().catch(() => {});
+  }
+}
+const current = () => Number((/vid(\d+)/.exec(location.href) || [0, 0])[1]);
+// Comments load on demand, each with its own like button, as on YouTube.
+function addComments(box, count) {
+  box.insertAdjacentHTML('beforeend', Array.from({ length: count }, (_, i) => `<ytd-comment-thread-renderer>Comment ${i}<div id="like-button"><button class="comment-like" aria-pressed="false">Like</button></div></ytd-comment-thread-renderer>`).join(''));
+}
+window.commentLikes = 0;
+const MORE = '<ytd-continuation-item-renderer style="display:block;height:60px">Loading</ytd-continuation-item-renderer>';
+addEventListener('scroll', () => {
+  const box = document.querySelector('ytd-comments#comments');
+  if (box && !box.children.length && location.search.includes('vid00000008')) { addComments(box, 15); box.insertAdjacentHTML('beforeend', MORE); }
+  if (box && !box.children.length && box.getBoundingClientRect().top < innerHeight) setTimeout(() => box.children.length || addComments(box, location.search.includes('vid00000004') ? 80 : 15), 500);
+  // The rest arrives slowly, and only once the marker is on screen.
+  const more = document.querySelector('ytd-continuation-item-renderer');
+  if (more && !more.dataset.busy && more.getBoundingClientRect().bottom <= innerHeight + 2) {
+    more.dataset.busy = '1';
+    setTimeout(() => { const parent = more.parentElement; if (!parent) return; more.remove(); addComments(parent, 10); }, 5000);
+  }
+});
+function go(url) { history.pushState({}, '', url); render(); scrollTo(0, 0); document.dispatchEvent(new Event('yt-navigate-finish')); }
+addEventListener('popstate', () => { render(); document.dispatchEvent(new Event('yt-navigate-finish')); });
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a');
+  if (link) { e.preventDefault(); go(link.getAttribute('href')); }
+  if (e.target.closest('.ytp-next-button')) go('/watch?v=' + id(current() + 1));
+  // Like YouTube, ignore the button until the next Short has loaded.
+  if (e.target.closest('#navigation-button-down') && Date.now() - rendered > 2000) go('/shorts/' + id(current() + 1));
+  if (e.target.closest('#comments-button') && Date.now() - rendered > 1500) { const panel = document.getElementById('panel'); panel.hidden = !panel.hidden; if (!panel.hidden) addComments(panel.firstElementChild, 15); }
+  if (e.target.closest('.comment-like')) commentLikes++;
+  const like = e.target.closest('like-button-view-model button');
+  if (like) { window.likeClicks++; like.setAttribute('aria-pressed', String(like.getAttribute('aria-pressed') !== 'true')); }
+});
+render();
+</script>

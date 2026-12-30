@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube Browsing Assistant</title>
+    <link rel="stylesheet" href="/src/popup/popup.css" />
+    <script type="module" src="/src/popup/main.ts"></script>
+  </head>
+  <body class="relative flex w-[360px] flex-col overflow-hidden bg-bg text-ink" data-phase="idle">
+    <header class="flex h-12 items-center gap-2 px-4">
+      <span class="grid size-6 place-items-center rounded-md bg-accent text-white" data-icon="mouse-pointer-click"></span>
+      <h1 class="flex-1 text-sm font-semibold">Browsing Assistant</h1>
+      <span class="flex items-center gap-2 text-xs text-muted"><i id="dot" class="dot"></i><span id="phase">Ready</span></span>
+    </header>
+
+    <main class="flex flex-col gap-3 px-4 pb-4">
+      <section aria-label="Session" class="rounded-xl bg-surface p-4">
+        <div class="flex items-end justify-between gap-3">
+          <div role="timer" id="clock" class="text-[40px] leading-10 font-semibold tracking-tight tabular-nums">0:00</div>
+          <div class="flex gap-2">
+            <button id="start" class="btn btn-primary"><i data-icon="play"></i><span>Start</span></button>
+            <button id="pause" class="btn" hidden><i data-icon="pause"></i><span>Pause</span></button>
+            <button id="resume" class="btn btn-primary" hidden><i data-icon="play"></i><span>Resume</span></button>
+            <button id="stop" class="btn btn-stop" hidden><i data-icon="square"></i><span>Stop</span></button>
+          </div>
+        </div>
+        <div class="mt-3 h-1 overflow-hidden rounded-full bg-line"><div id="progress" class="h-full origin-left bg-accent"></div></div>
+        <p id="activity" class="mt-3 truncate text-xs text-muted"></p>
+      </section>
+
+      <nav aria-label="YouTube controls" class="flex">
+        <button class="nav" id="back"><i data-icon="arrow-left"></i>Back</button>
+        <button class="nav" id="home"><i data-icon="house"></i>Home</button>
+        <button class="nav" id="shorts"><i data-icon="smartphone"></i>Shorts</button>
+        <button class="nav" id="toggle"><i data-icon="play" id="toggle-icon"></i><span id="toggle-label">Play</span></button>
+        <button class="nav" id="skip"><i data-icon="skip-forward"></i>Skip</button>
+        <button class="nav" id="like"><i data-icon="thumbs-up"></i><span id="like-label">Like</span></button>
+        <button class="nav" id="comments" aria-pressed="false" title="Scroll through the comments"><i data-icon="message-square-text"></i>Comments</button>
+      </nav>
+
+      <section>
+        <div role="tablist" aria-label="Details" class="grid grid-cols-3 rounded-lg bg-surface p-1">
+          <button role="tab" class="tab" id="tab-videos" aria-controls="panel-videos">On screen</button>
+          <button role="tab" class="tab" id="tab-settings" aria-controls="panel-settings">Settings</button>
+          <button role="tab" class="tab" id="tab-log" aria-controls="panel-log">Activity</button>
+        </div>
+        <div role="tabpanel" id="panel-videos" aria-labelledby="tab-videos" class="panel" hidden>
+          <div class="mb-1 flex gap-2">
+            <button id="random" class="btn btn-small flex-1"><i data-icon="shuffle"></i><span>Open a random one</span></button>
+            <button id="refresh" class="btn btn-small" aria-label="Refresh the list" title="Refresh the list"><i data-icon="refresh-cw"></i></button>
+          </div>
+          <ul id="videos"></ul>
+        </div>
+        <form role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" class="panel" hidden></form>
+        <div role="tabpanel" id="panel-log" aria-labelledby="tab-log" class="panel" hidden><ol id="log"></ol></div>
+      </section>
+    </main>
+
+    <div id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-video" class="confirm" hidden>
+      <p id="confirm-title" class="text-sm font-semibold">Like this video?</p>
+      <p id="confirm-video" class="mt-1 truncate text-xs text-muted"></p>
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button id="like-no" class="btn justify-center">Not now</button>
+        <button id="like-yes" class="btn btn-primary justify-center"><i data-icon="thumbs-up"></i><span>Like video</span></button>
+      </div>
+    </div>
+  </body>
+</html>

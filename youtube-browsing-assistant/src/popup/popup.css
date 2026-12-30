@@ -1,0 +1,83 @@
+@import 'tailwindcss' source('../../');
+
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Geist', 'Segoe UI', system-ui, sans-serif;
+  --color-bg: #121214;
+  --color-surface: #1b1b1f;
+  --color-raised: #28282e;
+  --color-line: #34343b;
+  --color-ink: #efeff1;
+  --color-muted: #a5a5b0;
+  --color-accent: #7657db;
+  --color-accent-hover: #8265e2;
+  --color-accent-text: #b8a8f8;
+  --color-stop: #f39a9a;
+  --color-good: #7bcf9f;
+}
+
+/* Outside the layers on purpose: Chrome styles the body of extension pages, and that beats any layered rule. */
+body { font-family: var(--font-sans); font-size: 13px; line-height: 18px; -webkit-font-smoothing: antialiased; user-select: none; }
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-bg); }
+  button { cursor: pointer; transition: background-color 140ms, color 140ms, transform 140ms; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { cursor: default; opacity: 0.4; }
+  :focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  svg { width: 16px; height: 16px; flex: none; }
+}
+
+@layer components {
+  .btn { @apply flex h-9 items-center gap-2 rounded-lg bg-raised px-3 text-[13px] font-medium whitespace-nowrap; }
+  .btn:hover:not(:disabled) { background: var(--color-line); }
+  .btn-primary { @apply bg-accent text-white; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+  .btn-stop { @apply text-stop; }
+  .btn-small { @apply h-8 justify-center text-xs; }
+
+  .nav { @apply flex h-14 flex-auto px-1 flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted; }
+  .nav:hover:not(:disabled) { @apply bg-surface text-ink; }
+  .nav[data-on='true'], .nav[aria-pressed='true'] { @apply text-accent-text; }
+
+  .tab { @apply h-7 rounded-md text-xs font-medium text-muted; }
+  .tab:hover { @apply text-ink; }
+  .tab[aria-selected='true'] { @apply bg-raised text-ink; }
+  .panel { @apply mt-3 h-[212px] overflow-y-auto pr-1; scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; animation: appear 160ms ease-out; }
+
+  .row { @apply flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left; }
+  button.row:hover { @apply bg-surface; }
+  .empty { @apply px-2 py-8 text-center text-xs text-muted; }
+
+  .confirm { @apply absolute inset-x-0 bottom-0 border-t border-line bg-surface p-4; animation: slide 200ms ease-out; }
+
+  .dot { @apply size-2 rounded-full bg-line; }
+  [data-phase='paused'] .dot { @apply bg-muted; }
+  [data-phase='running'] .dot { @apply bg-good; animation: pulse-dot 1.6s ease-in-out infinite; }
+
+  .slider { @apply h-4 w-full cursor-pointer appearance-none bg-transparent; }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-line) var(--fill));
+  }
+  .slider::-webkit-slider-thumb { @apply appearance-none rounded-full; width: 14px; height: 14px; margin-top: -5px; background: var(--color-ink); transition: transform 140ms; }
+  .slider:hover::-webkit-slider-thumb { transform: scale(1.15); }
+
+  .switch { @apply relative h-5 w-9 cursor-pointer appearance-none rounded-full; background: #6e6e7a; transition: background-color 160ms; }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 160ms ease-out; }
+  .switch:checked { background: var(--color-accent); }
+  .switch:checked::after { transform: translateX(16px); }
+}
+
+@keyframes appear { from { opacity: 0; } }
+@keyframes slide { from { transform: translateY(100%); } }
+@keyframes pulse-dot { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
